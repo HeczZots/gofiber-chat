@@ -14,8 +14,10 @@ func main() {
 	if subject == "" {
 		subject = "messages.*"
 	}
-
-	natsCli := nats.New()
+	natsURL := os.Getenv("NATS_URL")
+	serverPort := os.Getenv("PORT")
+	
+	natsCli := nats.New(natsURL)
 	natsCli.Init()
 
 	ctx := context.Background()
@@ -32,6 +34,7 @@ func main() {
 	}
 
 	wsServer := server.New(
+		serverPort,
 		strings.TrimSuffix(subject, ".*"),
 		natsCli,
 	)

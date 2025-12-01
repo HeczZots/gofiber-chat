@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"os"
 	"time"
 
 	"msg_streams/pkg/types"
@@ -20,32 +19,29 @@ var useJetStream bool
 var defaultNATSURL = "nats://localhost:4222"
 
 type natsCli struct {
-	ws   wsmanager.ManagerI
-	s    jetstream.Stream
-	js   jetstream.JetStream
-	conn *nats.Conn
+	ws      wsmanager.ManagerI
+	s       jetstream.Stream
+	js      jetstream.JetStream
+	conn    *nats.Conn
+	natsURL string
 }
 
-func New() *natsCli {
+func New(natsUrl string) *natsCli {
+	if natsUrl == "" {
+		natsUrl = defaultNATSURL
+	}
 	n := &natsCli{
-		ws: wsmanager.GetDefaultManager(),
+		ws:      wsmanager.GetDefaultManager(),
+		natsURL: natsUrl,
 	}
 
 	return n
 }
 
-func getNATSURL() string {
-	natsURL := defaultNATSURL
-	if env := os.Getenv("NATS_URL"); env != "" {
-		natsURL = env
-	}
-	return natsURL
-}
-
 func (n *natsCli) Init() {
 	var err error
 	for range 5 {
-		n.conn, err = nats.Connect(getNATSURL())
+		n.conn, err = nats.Connect(n.natsURL)
 		if err == nil {
 			break
 		}

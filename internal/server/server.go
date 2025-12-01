@@ -4,14 +4,13 @@ import (
 	"fmt"
 	"log"
 	"msg_streams/pkg/types"
-	"os"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/websocket/v2"
 )
 
-const defaultPort = ":8081"
+const defaultPort = "8081"
 
 type Server struct {
 	queue   types.QueueI
@@ -20,10 +19,14 @@ type Server struct {
 	port    string
 }
 
-func New(streamSubject string, queue types.QueueI) *Server {
+func New(port string, streamSubject string, queue types.QueueI) *Server {
+	if port == "" {
+		port = defaultPort
+	}
 	return &Server{
 		queue:   queue,
 		subject: streamSubject,
+		port:    port,
 	}
 }
 
@@ -33,7 +36,7 @@ func (s *Server) Start() {
 		log.Fatal(err)
 	}
 	log.Printf("Server starting on %s, stream subject: %s", s.port, s.subject)
-	log.Fatal(s.fiber.Listen(s.port))
+	log.Fatal(s.fiber.Listen(fmt.Sprintf(":%s", s.port)))
 }
 
 func (s *Server) initHandlers() error {
@@ -41,10 +44,5 @@ func (s *Server) initHandlers() error {
 	s.fiber.Use(cors.New())
 	s.fiber.Post("/login", s.login)
 	s.fiber.Get("/ws", websocket.New(s.handleWebSocket))
-	port := defaultPort
-	if portEnv := os.Getenv("PORT"); portEnv != "" {
-		port = fmt.Sprintf(":%s", portEnv)
-	}
-	s.port = port
 	return nil
 }

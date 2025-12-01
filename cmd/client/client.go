@@ -20,8 +20,9 @@ func main() {
 	}
 
 	userID := os.Args[1]
+	hostURL := os.Getenv("SERVER_URL")
 
-	token, err := websocket.Login(userID)
+	token, err := websocket.Login(hostURL, userID)
 	if err != nil {
 		log.Fatal("Login failed:", err)
 	}
@@ -29,7 +30,7 @@ func main() {
 	defer ctx.Done()
 
 	client := websocket.NewClient(userID, token)
-	if err := client.Connect(ctx); err != nil {
+	if err := client.Connect(ctx, hostURL); err != nil {
 		log.Fatal("Failed to connect:", err)
 	}
 	defer client.Close()

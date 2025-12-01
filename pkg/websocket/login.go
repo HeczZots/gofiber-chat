@@ -6,27 +6,26 @@ import (
 	"fmt"
 	"msg_streams/pkg/types"
 	"net/http"
-	"os"
 )
 
-func Login(userID string) (token string, err error) {
+func Login(hostURL, userID string) (token string, err error) {
 	loginReq := types.LoginRequest{UserID: userID}
 	reqData, err := json.Marshal(loginReq)
 	if err != nil {
 		return "", err
 	}
-
-	serverURL := defaultHost
-	if serverURLEnv := os.Getenv("SERVER_URL"); serverURLEnv != "" {
-		serverURL = serverURLEnv
+	
+	if hostURL == "" {
+		hostURL = defaultHost
 	}
-	url := fmt.Sprintf("http://%s/login", serverURL)
+
+	url := fmt.Sprintf("http://%s/login", hostURL)
 	resp, err := http.Post(url, "application/json", bytes.NewReader(reqData))
 	if err != nil {
 		return "", err
 	}
 	defer resp.Body.Close()
-	
+
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("unexpected status code: %d", resp.StatusCode)
 	}

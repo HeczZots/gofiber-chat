@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"log"
 	"net/url"
-	"os"
-	"strings"
 	"time"
 
 	"msg_streams/pkg/types"
@@ -32,13 +30,12 @@ func NewClient(userID, token string) *Client {
 	}
 }
 
-func (c *Client) Connect(ctx context.Context) error {
-	host := defaultHost
-	if hostEnv := os.Getenv("SERVER_URL"); hostEnv != "" {
-		host = strings.TrimPrefix(hostEnv, "ws://")
-		host = strings.TrimSuffix(host, "/ws")
+func (c *Client) Connect(ctx context.Context, hostURL string) error {
+	if hostURL == "" {
+		hostURL = defaultHost
 	}
-	u := url.URL{Scheme: "ws", Host: host, Path: "/ws"}
+
+	u := url.URL{Scheme: "ws", Host: hostURL, Path: "/ws"}
 	log.Printf("Connecting to %s", u.String())
 	dialer := websocket.DefaultDialer
 
